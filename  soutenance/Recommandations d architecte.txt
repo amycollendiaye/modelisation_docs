@@ -1,0 +1,36 @@
+Recommandations d'architecte logiciel
+Backend Laravel — Architecture en couches (Layered Architecture)
+Le pattern recommandé est Controller → Service → Repository → Model. C'est le standard industriel pour Laravel, et il correspond exactement aux besoins de votre projet.
+Le Controller reçoit la requête HTTP, valide via un FormRequest, et délègue immédiatement au Service. Il ne contient aucune logique métier. Le Service contient toute la logique métier : c'est ici que vit votre moteur de planning (PlanningService), la gestion des statuts de rendez-vous, et l'orchestration des notifications SMS. Le Repository encapsule toutes les requêtes Eloquent et isole la base de données du reste du code. Le Model représente uniquement la structure des données avec ses relations, scopes et casts.
+Pour la sécurité, vous utiliserez Laravel Sanctum pour émettre des tokens API stateless, les Policies pour le contrôle d'accès par rôle (MEDECIN, SECRETAIRE, ADMIN, PATIENT), et un middleware AuditLogger qui intercepte automatiquement toutes les requêtes sensibles pour alimenter le JournalAudit.
+Frontend React — Architecture Feature-Based
+Plutôt qu'une organisation par type de fichier (tous les composants ensemble, tous les services ensemble), l'architecture feature-based regroupe tout ce qui concerne un même domaine métier dans un même dossier. Ainsi, tout ce qui touche aux rendez-vous — page, formulaire, hook, service API — se trouve dans src/features/rendezvous/. Cette approche facilite la navigation dans le code et la maintenance à long terme.
+React Query (ou TanStack Query) est fortement recommandé pour la gestion des données serveur : il gère automatiquement le cache, la revalidation, les états de chargement et d'erreur, ce qui élimine 80% du boilerplate habituel. Zustand remplace Redux pour l'état global applicatif (utilisateur connecté, rôle, token) car il est beaucoup plus simple à mettre en place pour un projet de cette taille.
+Choix technologiques résumés
+CoucheTechnologieJustificationAPI AuthLaravel SanctumSimple, natif Laravel, parfait pour SPAValidationFormRequest LaravelCentralise les règles, réutilisableORMEloquent + RepositoryDécouplage base de donnéesQueue SMSLaravel Queue + RedisEnvoi SMS asynchrone sans bloquer la réponseState clientZustand + React QuerySimple et puissantHTTP clientAxios + intercepteursRefresh JWT automatiqueStyle CSSTailwind CSSRapide, cohérent, production-readyTests backPHPUnit / PestNatif LaravelTests frontVitest + RTLModerne, rapideDéploiementDocker + Nginx + PHP-FPMPortable, reproductible
+
+
+________ COTE SECURITE
+"Afin de garantir la confidentialité et l'intégrité des données sensibles du Centre Hospitalier de Fann, notre système adopte une stratégie de chiffrement multicouche. Les mots de passe sont hachés de manière irréversible avec BCrypt (coût 12), les données médicales sont chiffrées au repos avec AES-256-GCM, et toutes les communications transitent via TLS 1.3 avec activation du HSTS. L'authentification repose sur des tokens JWT signés (HS256) à durée de vie limitée, tandis que les tokens d'activation SMS sont à usage unique et expirés sous 24 heures. Enfin, le journal d'audit est protégé par un hash SHA-256 garantissant la non-répudiation de toutes les actions effectuées dans le système."
+
+"Dans le cadre du système de gestion des rendez-vous médicaux du Centre Hospitalier de Fann, nous adoptons une politique de chiffrement systématique de tous les champs sensibles stockés en base de données. Chaque donnée personnelle ou médicale — nom, prénom, email, téléphone, adresse, date de naissance, groupe sanguin, diagnostic, traitement et observations — est chiffrée individuellement avec l'algorithme AES-256 en mode GCM avant toute insertion. Le déchiffrement s'effectue côté serveur au moment de la lecture, de manière transparente pour l'utilisateur. Les mots de passe, quant à eux, sont hachés de façon irréversible avec BCrypt (facteur de coût 12), rendant leur récupération impossible même en cas de compromission de la base. La clé de chiffrement AES est stockée dans une variable d'environnement sécurisée sur le serveur, totalement séparée de la base de données, afin de garantir qu'un accès non autorisé à la base ne permette pas le déchiffrement des données."
+
+app/
+├── Traits/
+│   └── EncryptableFields.php       ← Trait chiffrement sur les modèles
+├── Http/
+│   └── Middleware/
+│       └── EncryptRequestData.php  ← Middleware chiffrement requête
+├── Services/
+│   └── EncryptionService.php       ← Service central de chiffrement
+└── Models/
+    └── Patient.php                 ← Exemple d'utilisation
+
+base de donne 
+
+DB_CONNECTION=pgsql
+DB_HOST=dpg-d6nifg450q8c73bplaa0-a.oregon-postgres.render.com
+DB_PORT=5432
+DB_DATABASE=chun_fan
+DB_USERNAME=chun_fan_user
+DB_PASSWORD=2G2IQS0IDufxYrMjbrpzuFgsKIDbhmEA

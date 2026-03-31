@@ -1,0 +1,120 @@
+
+<style>
+  .wrap { padding: 8px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .col h3 { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 8px; padding: 6px 10px; border-radius: 6px; }
+  .col.back h3 { background: #E1F5EE; color: #085041; }
+  .col.front h3 { background: #E6F1FB; color: #0C447C; }
+  pre { font-family: var(--font-mono); font-size: 11px; line-height: 1.75; background: var(--color-background-tertiary); border: 1px solid var(--color-border-tertiary); border-radius: 8px; padding: 12px 14px; overflow-x: auto; color: var(--color-text-secondary); margin: 0; }
+  .d  { color: #185FA5; font-weight: 500; }
+  .f  { color: var(--color-text-primary); }
+  .c  { color: #888780; font-style: italic; }
+  .s  { color: #0F6E56; font-weight: 500; }
+  .imp{ color: #993C1D; font-weight: 500; }
+</style>
+<div class="wrap">
+  <div class="col back">
+    <h3>Laravel — Structure backend</h3>
+    <pre><span class="d">app/</span>
+├── <span class="d">Http/</span>
+│   ├── <span class="d">Controllers/Api/</span>
+│   │   ├── <span class="f">AuthController.php</span>
+│   │   ├── <span class="f">PatientController.php</span>
+│   │   ├── <span class="f">RendezVousController.php</span>
+│   │   ├── <span class="f">ConsultationController.php</span>
+│   │   ├── <span class="f">DossierController.php</span>
+│   │   ├── <span class="f">PersonnelController.php</span>
+│   │   ├── <span class="f">ServiceController.php</span>
+│   │   ├── <span class="f">PlanningController.php</span>
+│   │   ├── <span class="f">AuditController.php</span>
+│   │   └── <span class="f">StatsController.php</span>
+│   ├── <span class="d">Middleware/</span>
+│   │   ├── <span class="f">CheckRole.php</span>        <span class="c">← RBAC</span>
+│   │   └── <span class="f">AuditLogger.php</span>      <span class="c">← journal auto</span>
+│   └── <span class="d">Requests/</span>             <span class="c">← validation</span>
+│       ├── <span class="f">StoreRendezVousRequest.php</span>
+│       └── <span class="f">StoreConsultationRequest.php</span>
+│
+├── <span class="s">Services/</span>              <span class="c">← logique métier</span>
+│   ├── <span class="f">RendezVousService.php</span>
+│   ├── <span class="f">PlanningService.php</span>   <span class="c">← moteur planning</span>
+│   ├── <span class="f">NotificationService.php</span>
+│   └── <span class="f">AuditService.php</span>
+│
+├── <span class="s">Repositories/</span>          <span class="c">← accès données</span>
+│   ├── <span class="f">PatientRepository.php</span>
+│   ├── <span class="f">RendezVousRepository.php</span>
+│   └── <span class="f">PlanningRepository.php</span>
+│
+├── <span class="d">Models/</span>
+│   ├── <span class="f">Patient.php</span>
+│   ├── <span class="f">PersonelHopital.php</span>
+│   ├── <span class="f">RendezVous.php</span>
+│   ├── <span class="f">Consultation.php</span>
+│   ├── <span class="f">DossierMedical.php</span>
+│   ├── <span class="f">ServiceMedical.php</span>
+│   ├── <span class="f">PlanningMedecin.php</span>
+│   └── <span class="f">JournalAudit.php</span>
+│
+├── <span class="d">Policies/</span>              <span class="c">← autorisations</span>
+├── <span class="d">Events/</span>               <span class="c">← événements</span>
+├── <span class="d">Jobs/</span>                 <span class="c">← tâches async</span>
+│   └── <span class="f">EnvoyerSMSJob.php</span>
+└── <span class="d">Observers/</span>            <span class="c">← hooks modèles</span>
+
+<span class="d">routes/</span>
+└── <span class="imp">api.php</span>               <span class="c">← tous les endpoints</span>
+
+<span class="d">database/</span>
+├── <span class="d">migrations/</span>
+└── <span class="d">seeders/</span></pre>
+  </div>
+
+  <div class="col front">
+    <h3>React — Structure frontend</h3>
+    <pre><span class="d">src/</span>
+├── <span class="d">features/</span>             <span class="c">← par domaine métier</span>
+│   ├── <span class="d">auth/</span>
+│   │   ├── <span class="f">LoginPage.jsx</span>
+│   │   ├── <span class="f">useAuth.js</span>
+│   │   └── <span class="f">authService.js</span>
+│   ├── <span class="d">rendezvous/</span>
+│   │   ├── <span class="f">RendezVousPage.jsx</span>
+│   │   ├── <span class="f">RendezVousForm.jsx</span>
+│   │   ├── <span class="f">useRendezVous.js</span>
+│   │   └── <span class="f">rvService.js</span>
+│   ├── <span class="d">consultation/</span>
+│   ├── <span class="d">dossier/</span>
+│   ├── <span class="d">planning/</span>
+│   ├── <span class="d">patient/</span>
+│   └── <span class="d">admin/</span>
+│
+├── <span class="s">components/</span>           <span class="c">← composants partagés</span>
+│   ├── <span class="d">ui/</span>
+│   │   ├── <span class="f">Button.jsx</span>
+│   │   ├── <span class="f">Modal.jsx</span>
+│   │   ├── <span class="f">Table.jsx</span>
+│   │   └── <span class="f">Badge.jsx</span>
+│   └── <span class="d">layout/</span>
+│       ├── <span class="f">Sidebar.jsx</span>
+│       └── <span class="f">Navbar.jsx</span>
+│
+├── <span class="s">services/</span>             <span class="c">← appels API</span>
+│   ├── <span class="f">api.js</span>              <span class="c">← instance Axios</span>
+│   └── <span class="f">interceptors.js</span>     <span class="c">← JWT refresh</span>
+│
+├── <span class="d">store/</span>                <span class="c">← Zustand</span>
+│   ├── <span class="f">authStore.js</span>
+│   └── <span class="f">appStore.js</span>
+│
+├── <span class="d">router/</span>
+│   ├── <span class="f">index.jsx</span>
+│   └── <span class="imp">PrivateRoute.jsx</span>    <span class="c">← guard par rôle</span>
+│
+├── <span class="d">hooks/</span>                <span class="c">← hooks globaux</span>
+│   └── <span class="f">useNotification.js</span>
+│
+└── <span class="d">utils/</span>
+    ├── <span class="f">formatDate.js</span>
+    └── <span class="f">constants.js</span></pre>
+  </div>
+</div>
